@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "minVersion": "0.8.5",
+  "package": "com.codeandcubes.mc1201.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "mixins.skinsandcapes.refmap.json",
+  "mixins": [],
+  "client": [
+    "MixinAbstractClientPlayer"
+  ],
+  "server": []
+}

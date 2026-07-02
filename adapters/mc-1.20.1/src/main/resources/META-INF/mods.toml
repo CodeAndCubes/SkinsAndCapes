@@ -1,0 +1,26 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="skinsandcapes"
+version="1.0.0"
+displayName="Skins & Capes"
+displayTest="IGNORE_ALL_VERSION"
+description='''
+Loads player skins and capes from a custom HTTP source.
+'''
+
+[[dependencies.skinsandcapes]]
+    modId="forge"
+    mandatory=true
+    versionRange="[47,)"
+    ordering="NONE"
+    side="CLIENT"
+
+[[dependencies.skinsandcapes]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.20.1,1.21)"
+    ordering="NONE"
+    side="CLIENT"

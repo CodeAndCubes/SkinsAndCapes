@@ -1,0 +1,36 @@
+plugins {
+    id 'fabric-loom' version '1.8.13'
+}
+
+base {
+    archivesName = 'skinsandcapes-fabric-1.20.1'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.release = 17
+}
+
+loom {
+    mixin {
+        defaultRefmapName = 'skinsandcapes.refmap.json'
+    }
+}
+
+dependencies {
+    minecraft 'com.mojang:minecraft:1.20.1'
+    mappings loom.officialMojangMappings()
+    modImplementation 'net.fabricmc:fabric-loader:0.19.3'
+    modImplementation 'net.fabricmc.fabric-api:fabric-api:0.92.9+1.20.1'
+    implementation project(':core')
+}
+
+jar {
+    from project(':core').sourceSets.main.output
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}

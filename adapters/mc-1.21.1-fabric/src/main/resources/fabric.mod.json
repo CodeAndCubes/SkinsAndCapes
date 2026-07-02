@@ -1,0 +1,27 @@
+{
+    "schemaVersion": 1,
+    "id": "skinsandcapes",
+    "version": "1.0.0",
+    "name": "Skins & Capes",
+    "description": "Loads player skins and capes from a custom HTTP source.",
+    "authors": ["codeandcubes"],
+    "license": "All Rights Reserved",
+    "environment": "client",
+    "entrypoints": {
+        "client": [
+            "com.codeandcubes.fabric1211.SkinsAndCapesClient"
+        ]
+    },
+    "mixins": [
+        {
+            "config": "skinsandcapes.mixins.json",
+            "environment": "client"
+        }
+    ],
+    "depends": {
+        "fabricloader": ">=0.15.0",
+        "minecraft": "~1.21.1",
+        "java": ">=21",
+        "fabric-api": "*"
+    }
+}

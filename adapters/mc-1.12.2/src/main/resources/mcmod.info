@@ -1,0 +1,14 @@
+{
+  "modListVersion": 2,
+  "modList": [{
+    "modid": "skinsandcapes",
+    "name": "Skins & Capes",
+    "description": "Client-side custom skins and capes by nickname, with HD and animated GIF support.",
+    "version": "1.0.0",
+    "mcversion": "1.12.2",
+    "authorList": ["codeandcubes"],
+    "requiredMods": ["mixinbooter"],
+    "dependencies": ["mixinbooter"],
+    "useDependencyInformation": true
+  }]
+}

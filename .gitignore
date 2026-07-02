@@ -1,0 +1,51 @@
+# ---- Gradle ----
+.gradle/
+build/
+out/
+!gradle/wrapper/gradle-wrapper.jar
+local.properties
+
+# ---- Java / compiled output ----
+*.class
+bin/
+*.log
+
+# ---- Minecraft dev runs (runClient/runServer game dirs) ----
+run/
+runs/
+logs/
+crash-reports/
+saves/
+screenshots/
+
+# ---- Loader / toolchain caches ----
+.fabric/
+.architectury-transformer/
+
+# ---- IntelliJ IDEA ----
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# ---- Eclipse ----
+.classpath
+.project
+.settings/
+.apt_generated/
+*.launch
+
+# ---- VS Code ----
+.vscode/
+
+# ---- NetBeans ----
+nbproject/
+/nbdist/
+
+# ---- OS ----
+.DS_Store
+.DS_Store?
+Thumbs.db
+Desktop.ini
+*~
+*.md

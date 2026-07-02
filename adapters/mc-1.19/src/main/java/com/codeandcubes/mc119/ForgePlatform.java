@@ -1,0 +1,39 @@
+package com.codeandcubes.mc119;
+
+import com.codeandcubes.core.platform.LiveTexture;
+import com.codeandcubes.core.platform.Platform;
+import com.mojang.blaze3d.platform.NativeImage;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.common.MinecraftForge;
+
+public final class ForgePlatform implements Platform {
+
+    @Override
+    public LiveTexture createLiveTexture(String name, int width, int height) {
+        DynamicTexture texture = new DynamicTexture(new NativeImage(width, height, true));
+        ResourceLocation location = Minecraft.getInstance().getTextureManager().register(name, texture);
+        return new Live119Texture(location, texture);
+    }
+
+    @Override
+    public void runOnRenderThread(Runnable action) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.isSameThread()) {
+            action.run();
+        } else {
+            mc.execute(action);
+        }
+    }
+
+    @Override
+    public long nowNanos() {
+        return System.nanoTime();
+    }
+
+    @Override
+    public void registerClientTick(Runnable perTick) {
+        MinecraftForge.EVENT_BUS.register(new ClientTickBridge(perTick));
+    }
+}

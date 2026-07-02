@@ -1,0 +1,54 @@
+plugins {
+    id 'java-library'
+    id 'com.gtnewhorizons.retrofuturagradle' version '1.4.9'
+}
+
+base {
+    archivesName = 'skinsandcapes-mc1.12.2'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(8)
+    }
+}
+
+minecraft {
+    mcVersion.set('1.12.2')
+    mcpMappingChannel.set('stable')
+    mcpMappingVersion.set('39')
+    username.set('MrLeonardos')
+}
+
+repositories {
+    maven {
+        name = 'GTNH Maven'
+        url = uri('https://nexus.gtnewhorizons.com/repository/public/')
+    }
+    maven {
+        name = 'CleanroomMC'
+        url = uri('https://maven.cleanroommc.com')
+    }
+}
+
+def mixinbooter = 'zone.rong:mixinbooter:10.7'
+
+dependencies {
+    implementation project(':core')
+
+    annotationProcessor 'org.ow2.asm:asm-debug-all:5.0.4'
+    annotationProcessor 'com.google.guava:guava:24.1.1-jre'
+    annotationProcessor 'com.google.code.gson:gson:2.8.9'
+    annotationProcessor mixinbooter
+    implementation modUtils.enableMixins(mixinbooter, 'mixins.skinsandcapes.refmap.json')
+}
+
+jar {
+    from project(':core').sourceSets.main.output
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    manifest {
+        attributes(
+            'MixinConfigs': 'mixins.skinsandcapes.json'
+        )
+    }
+}

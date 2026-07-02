@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "minVersion": "0.8.5",
+  "package": "com.codeandcubes.mc1211.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [],
+  "client": [
+    "MixinPlayerInfo"
+  ],
+  "server": [],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

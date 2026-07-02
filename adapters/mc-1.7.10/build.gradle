@@ -1,0 +1,52 @@
+plugins {
+    id 'java-library'
+    id 'com.gtnewhorizons.retrofuturagradle' version '1.4.9'
+}
+
+base {
+    archivesName = 'skinsandcapes-mc1.7.10'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(8)
+    }
+}
+
+minecraft {
+    mcVersion.set('1.7.10')
+    username.set('MrLeonardos')
+    extraRunJvmArguments.add('-Dunimixins.compat.hackClasspathModDiscovery=true')
+}
+
+repositories {
+    maven {
+        name = 'GTNH Maven'
+        url = uri('https://nexus.gtnewhorizons.com/repository/public/')
+    }
+}
+
+def unimixins = 'io.github.legacymoddingmc:unimixins:0.3.1:dev'
+
+dependencies {
+    implementation project(':core')
+
+    annotationProcessor 'org.ow2.asm:asm-debug-all:5.0.4'
+    annotationProcessor 'com.google.guava:guava:24.1.1-jre'
+    annotationProcessor 'com.google.code.gson:gson:2.8.9'
+    annotationProcessor unimixins
+    implementation modUtils.enableMixins(unimixins, 'mixins.skinsandcapes.refmap.json')
+}
+
+jar {
+    from project(':core').sourceSets.main.output
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    manifest {
+        attributes(
+            'FMLCorePluginContainsFMLMod': 'true',
+            'ForceLoadAsMod': 'true',
+            'TweakClass': 'org.spongepowered.asm.launch.MixinTweaker',
+            'MixinConfigs': 'mixins.skinsandcapes.json'
+        )
+    }
+}
