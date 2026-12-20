@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executor;
+import java.util.function.Function;
 
 public final class SkinService {
 
@@ -57,8 +58,8 @@ public final class SkinService {
         platform.runOnRenderThread(() -> {
             Entry entry = entries.remove(identity);
             if (entry != null) {
-                for (String url : entry.heldUrls) {
-                    release(url);
+                for (String key : entry.heldKeys) {
+                    release(key);
                 }
             }
         });
@@ -71,9 +72,10 @@ public final class SkinService {
 
     private void load(GameIdentity identity) {
         UserProfile profile = profiles.resolve(identity);
-        PreparedTexture skin = config.enableSkin() ? prepareSkin(profile.skinUrl(), profile.model()) : null;
-        PreparedTexture cape = config.enableCape() ? prepareTexture(profile.capeUrl()) : null;
-        PreparedTexture elytra = config.enableElytra() ? prepareTexture(profile.elytraUrl()) : null;
+        PreparedTexture skin = config.enableSkin()
+                ? prepare(profile.skinUrl(), data -> preparer.prepareSkin(data, profile.model())) : null;
+        PreparedTexture cape = config.enableCape() ? prepare(profile.capeUrl(), preparer::prepareCape) : null;
+        PreparedTexture elytra = config.enableElytra() ? prepare(profile.elytraUrl(), preparer::prepareTexture) : null;
         SkinModel model = skin != null && skin.model() != null ? skin.model()
                 : (profile.model() != null ? profile.model() : SkinModel.WIDE);
         Loaded loaded = new Loaded(profile.skinUrl(), skin, profile.capeUrl(), cape,
@@ -81,25 +83,13 @@ public final class SkinService {
         platform.runOnRenderThread(() -> install(identity, loaded));
     }
 
-    private PreparedTexture prepareSkin(String url, SkinModel requested) {
+    private PreparedTexture prepare(String url, Function<byte[], PreparedTexture> decode) {
         byte[] data = fetch(url);
         if (data == null) {
             return null;
         }
         try {
-            return preparer.prepareSkin(data, requested);
-        } catch (RuntimeException e) {
-            return null;
-        }
-    }
-
-    private PreparedTexture prepareTexture(String url) {
-        byte[] data = fetch(url);
-        if (data == null) {
-            return null;
-        }
-        try {
-            return preparer.prepareTexture(data);
+            return decode.apply(data);
         } catch (RuntimeException e) {
             return null;
         }
@@ -125,7 +115,7 @@ public final class SkinService {
         Object skinId = acquire(loaded.skinUrl, loaded.skin, held);
         Object capeId = acquire(loaded.capeUrl, loaded.cape, held);
         Object elytraId = acquire(loaded.elytraUrl, loaded.elytra, held);
-        entry.heldUrls = held;
+        entry.heldKeys = held;
         entry.resolved = new ResolvedSkin(skinId, capeId, elytraId, loaded.model);
     }
 
@@ -133,23 +123,24 @@ public final class SkinService {
         if (url == null || prepared == null) {
             return null;
         }
-        Shared shared = textures.get(url);
+        String key = prepared.timeline().width() + "x" + prepared.timeline().height() + ":" + url;
+        Shared shared = textures.get(key);
         if (shared == null) {
             LiveTexture texture = platform.createLiveTexture(
-                    Sha1Hash.hex(url), prepared.timeline().width(), prepared.timeline().height());
+                    Sha1Hash.hex(key), prepared.timeline().width(), prepared.timeline().height());
             shared = new Shared(new SkinAnimator(prepared.timeline(), texture, platform.nowNanos()));
-            textures.put(url, shared);
+            textures.put(key, shared);
         }
         shared.refCount++;
-        held.add(url);
+        held.add(key);
         return shared.animator.textureId();
     }
 
-    private void release(String url) {
-        Shared shared = textures.get(url);
+    private void release(String key) {
+        Shared shared = textures.get(key);
         if (shared != null && --shared.refCount <= 0) {
             shared.animator.close();
-            textures.remove(url);
+            textures.remove(key);
         }
     }
 
@@ -162,7 +153,7 @@ public final class SkinService {
 
     private static final class Entry {
         volatile ResolvedSkin resolved;
-        List<String> heldUrls = new ArrayList<>();
+        List<String> heldKeys = new ArrayList<>();
     }
 
     private static final class Shared {

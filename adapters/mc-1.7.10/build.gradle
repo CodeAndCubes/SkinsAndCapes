@@ -31,6 +31,10 @@ def unimixins = 'io.github.legacymoddingmc:unimixins:0.3.1:dev'
 dependencies {
     implementation project(':core')
 
+    testImplementation platform('org.junit:junit-bom:5.10.2')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
     annotationProcessor 'org.ow2.asm:asm-debug-all:5.0.4'
     annotationProcessor 'com.google.guava:guava:24.1.1-jre'
     annotationProcessor 'com.google.code.gson:gson:2.8.9'
@@ -49,4 +53,8 @@ jar {
             'MixinConfigs': 'mixins.skinsandcapes.json'
         )
     }
+}
+
+test {
+    useJUnitPlatform()
 }

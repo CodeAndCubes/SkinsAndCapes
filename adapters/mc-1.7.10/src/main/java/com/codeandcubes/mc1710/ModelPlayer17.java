@@ -18,6 +18,18 @@ public class ModelPlayer17 extends ModelBiped {
     public ModelRenderer bipedLeftLegwear;
     public ModelRenderer bipedRightLegwear;
 
+    private final ModelRenderer vanillaHead = bipedHead;
+    private final ModelRenderer vanillaHeadwear = bipedHeadwear;
+    private final ModelRenderer vanillaBody = bipedBody;
+    private final ModelRenderer vanillaRightArm = bipedRightArm;
+    private final ModelRenderer vanillaLeftArm = bipedLeftArm;
+    private final ModelRenderer vanillaRightLeg = bipedRightLeg;
+    private final ModelRenderer vanillaLeftLeg = bipedLeftLeg;
+
+    private final ModelRenderer modernHead;
+    private final ModelRenderer modernHeadwear;
+    private final ModelRenderer modernBody;
+    private final ModelRenderer modernRightLeg;
     private final ModelRenderer wideRightArm;
     private final ModelRenderer wideLeftArm;
     private final ModelRenderer wideRightArmwear;
@@ -26,12 +38,21 @@ public class ModelPlayer17 extends ModelBiped {
     private final ModelRenderer slimLeftArm;
     private final ModelRenderer slimRightArmwear;
     private final ModelRenderer slimLeftArmwear;
-    private final ModelRenderer legacyLeftArm;
-    private final ModelRenderer legacyLeftLeg;
     private final ModelRenderer modernLeftLeg;
 
     public ModelPlayer17(float scale) {
-        super(scale, 0.0F, 64, 64);
+        super(scale);
+        this.textureHeight = 64;
+
+        this.modernHead = new ModelRenderer(this, 0, 0);
+        this.modernHead.addBox(-4.0F, -8.0F, -4.0F, 8, 8, 8, scale);
+        this.modernHeadwear = new ModelRenderer(this, 32, 0);
+        this.modernHeadwear.addBox(-4.0F, -8.0F, -4.0F, 8, 8, 8, scale + 0.5F);
+        this.modernBody = new ModelRenderer(this, 16, 16);
+        this.modernBody.addBox(-4.0F, 0.0F, -2.0F, 8, 12, 4, scale);
+        this.modernRightLeg = new ModelRenderer(this, 0, 16);
+        this.modernRightLeg.addBox(-2.0F, 0.0F, -2.0F, 4, 12, 4, scale);
+        this.modernRightLeg.setRotationPoint(-1.9F, 12.0F, 0.0F);
 
         this.wideRightArm = new ModelRenderer(this, 40, 16);
         this.wideRightArm.addBox(-3.0F, -2.0F, -2.0F, 4, 12, 4, scale);
@@ -65,16 +86,6 @@ public class ModelPlayer17 extends ModelBiped {
         this.slimLeftArmwear.addBox(-1.0F, -2.0F, -2.0F, 3, 12, 4, scale + 0.25F);
         this.slimLeftArmwear.setRotationPoint(5.0F, 2.5F, 0.0F);
 
-        this.legacyLeftArm = new ModelRenderer(this, 40, 16);
-        this.legacyLeftArm.mirror = true;
-        this.legacyLeftArm.addBox(-1.0F, -2.0F, -2.0F, 4, 12, 4, scale);
-        this.legacyLeftArm.setRotationPoint(5.0F, 2.0F, 0.0F);
-
-        this.legacyLeftLeg = new ModelRenderer(this, 0, 16);
-        this.legacyLeftLeg.mirror = true;
-        this.legacyLeftLeg.addBox(-2.0F, 0.0F, -2.0F, 4, 12, 4, scale);
-        this.legacyLeftLeg.setRotationPoint(1.9F, 12.0F, 0.0F);
-
         this.modernLeftLeg = new ModelRenderer(this, 16, 48);
         this.modernLeftLeg.addBox(-2.0F, 0.0F, -2.0F, 4, 12, 4, scale);
         this.modernLeftLeg.setRotationPoint(1.9F, 12.0F, 0.0F);
@@ -91,15 +102,26 @@ public class ModelPlayer17 extends ModelBiped {
         this.bipedLeftLegwear.addBox(-2.0F, 0.0F, -2.0F, 4, 12, 4, scale + 0.25F);
         this.bipedLeftLegwear.setRotationPoint(1.9F, 12.0F, 0.0F);
 
-        applyModel(false, false);
+        applyModel(null);
     }
 
-    private void applyModel(boolean wear, boolean slim) {
-        this.bipedRightArm = (wear && slim) ? this.slimRightArm : this.wideRightArm;
-        this.bipedLeftArm = !wear ? this.legacyLeftArm : (slim ? this.slimLeftArm : this.wideLeftArm);
-        this.bipedLeftLeg = wear ? this.modernLeftLeg : this.legacyLeftLeg;
-        this.bipedRightArmwear = slim ? this.slimRightArmwear : this.wideRightArmwear;
-        this.bipedLeftArmwear = slim ? this.slimLeftArmwear : this.wideLeftArmwear;
+    void applyModel(SkinModel model) {
+        boolean modern = model != null;
+        boolean slim = model == SkinModel.SLIM;
+        bipedHead = modern ? modernHead : vanillaHead;
+        bipedHeadwear = modern ? modernHeadwear : vanillaHeadwear;
+        bipedBody = modern ? modernBody : vanillaBody;
+        bipedRightLeg = modern ? modernRightLeg : vanillaRightLeg;
+        bipedLeftLeg = modern ? modernLeftLeg : vanillaLeftLeg;
+        bipedRightArm = modern ? (slim ? slimRightArm : wideRightArm) : vanillaRightArm;
+        bipedLeftArm = modern ? (slim ? slimLeftArm : wideLeftArm) : vanillaLeftArm;
+        bipedRightArmwear = slim ? slimRightArmwear : wideRightArmwear;
+        bipedLeftArmwear = slim ? slimLeftArmwear : wideLeftArmwear;
+        bipedBodyWear.showModel = modern;
+        bipedLeftArmwear.showModel = modern;
+        bipedRightArmwear.showModel = modern;
+        bipedLeftLegwear.showModel = modern;
+        bipedRightLegwear.showModel = modern;
     }
 
     private static void copyAngles(ModelRenderer from, ModelRenderer to) {
@@ -114,24 +136,16 @@ public class ModelPlayer17 extends ModelBiped {
     @Override
     public void setRotationAngles(float limbSwing, float limbSwingAmount, float ageInTicks,
                                   float netHeadYaw, float headPitch, float scale, Entity entity) {
-        boolean slim = false;
-        boolean wear = false;
+        SkinModel model = null;
         if (entity instanceof AbstractClientPlayer && SkinsAndCapes.SERVICE != null) {
             GameProfile profile = ((AbstractClientPlayer) entity).getGameProfile();
             ResolvedSkin resolved = SkinsAndCapes.SERVICE.resolved(new GameIdentity(profile.getName(), profile.getId()));
             if (resolved != null && resolved.hasSkin()) {
-                wear = true;
-                slim = resolved.model() == SkinModel.SLIM;
+                model = resolved.model();
             }
         }
 
-        applyModel(wear, slim);
-        this.bipedBodyWear.showModel = wear;
-        this.bipedLeftArmwear.showModel = wear;
-        this.bipedRightArmwear.showModel = wear;
-        this.bipedLeftLegwear.showModel = wear;
-        this.bipedRightLegwear.showModel = wear;
-
+        applyModel(model);
         super.setRotationAngles(limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, scale, entity);
 
         copyAngles(this.bipedLeftLeg, this.bipedLeftLegwear);

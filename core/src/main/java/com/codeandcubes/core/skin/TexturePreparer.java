@@ -18,13 +18,14 @@ public final class TexturePreparer {
     }
 
     public PreparedTexture prepareSkin(byte[] data, SkinModel requested) {
-        FrameTimeline normalized = collapseIfStatic(normalizeSkin(Decoders.decode(data)));
-        if (exceedsCap(normalized)) {
+        FrameTimeline decoded = Decoders.decode(data);
+        if (exceedsCap(decoded)) {
             return null;
         }
+        FrameTimeline normalized = normalize(collapseIfStatic(decoded), era);
         SkinModel model = requested;
         if (model == null) {
-            model = SkinNormalizer.detectModel(frameZero(normalized));
+            model = SkinNormalizer.detectModel(frameZero(decoded));
         }
         if (model == null) {
             model = SkinModel.WIDE;
@@ -40,21 +41,50 @@ public final class TexturePreparer {
         return new PreparedTexture(timeline, null);
     }
 
-    private FrameTimeline normalizeSkin(FrameTimeline decoded) {
-        PixelData convertedFirst = convert(frameZero(decoded));
+    public PreparedTexture prepareCape(byte[] data) {
+        return prepareCape(Decoders.decode(data));
+    }
+
+    PreparedTexture prepareCape(FrameTimeline decoded) {
+        if (exceedsCap(decoded)) {
+            return null;
+        }
+        boolean padded = hasTransparentLowerHalf(decoded);
+        FrameTimeline timeline = collapseIfStatic(decoded);
+        return new PreparedTexture(padded ? normalize(timeline, SkinEra.LEGACY) : timeline, null);
+    }
+
+    private static boolean hasTransparentLowerHalf(FrameTimeline timeline) {
+        if (timeline.width() != timeline.height() || timeline.width() % 64 != 0) {
+            return false;
+        }
+        for (int i = 0; i < timeline.frameCount(); i++) {
+            int[] pixels = timeline.frame(i).argb();
+            for (int j = pixels.length / 2; j < pixels.length; j++) {
+                if ((pixels[j] >>> 24) != 0) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    private static FrameTimeline normalize(FrameTimeline decoded, SkinEra target) {
+        PixelData convertedFirst = convert(frameZero(decoded), target);
         if (convertedFirst.width() == decoded.width() && convertedFirst.height() == decoded.height()) {
             return decoded;
         }
         Frame[] frames = new Frame[decoded.frameCount()];
-        for (int i = 0; i < frames.length; i++) {
+        frames[0] = new Frame(decoded.frame(0).durationMillis(), convertedFirst.argb());
+        for (int i = 1; i < frames.length; i++) {
             PixelData source = new PixelData(decoded.width(), decoded.height(), decoded.frame(i).argb());
-            frames[i] = new Frame(decoded.frame(i).durationMillis(), convert(source).argb());
+            frames[i] = new Frame(decoded.frame(i).durationMillis(), convert(source, target).argb());
         }
         return new FrameTimeline(convertedFirst.width(), convertedFirst.height(), frames, decoded.loop());
     }
 
-    private PixelData convert(PixelData image) {
-        return era == SkinEra.LEGACY ? SkinNormalizer.toLegacy(image) : SkinNormalizer.toModern(image);
+    private static PixelData convert(PixelData image, SkinEra target) {
+        return target == SkinEra.LEGACY ? SkinNormalizer.toLegacy(image) : SkinNormalizer.toModern(image);
     }
 
     private FrameTimeline collapseIfStatic(FrameTimeline timeline) {

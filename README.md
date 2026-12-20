@@ -28,6 +28,12 @@ Client-side only — nothing needs to be installed on the server.
    - Forge 1.19/1.20.1 and NeoForge 1.21.1 need nothing extra.
 3. Launch the game once. The mod writes a disabled config to `config/skinsandcapes.json`; edit it (see below) to point at your source.
 
+## Texture layouts
+
+- **Skins** can use the classic 64×32 layout or the modern 64×64 layout, including HD multiples of either. In auto mode, classic skins use wide arms. The mod mirrors the right limbs to fill the missing left limbs. Modern skins keep their separate limbs and outer layers.
+- **Capes** use the Minecraft 64×32 layout regardless of the player's skin. On a 64×64 canvas, put the cape layout in the top half and leave the bottom half transparent. The same rule applies at HD resolutions. The mod removes padding only if the bottom half is transparent in every frame.
+- For a photo or illustration, use a cape template. Minecraft displays a 10×16 region on each broad face of the cape.
+
 ## Configuration
 
 Everything lives in `config/skinsandcapes.json`. `loadlist` starts empty, which means the mod changes nothing. Add one or more sources to turn it on. Edits are re-read while the game is running — no restart needed.
@@ -82,7 +88,7 @@ With more than one source, they are tried from the lowest `priority` value upwar
 |-----|---------|---------|
 | `enableSkin` / `enableCape` | `true` | Whether to override skins / capes at all. |
 | `enableAnimation` | `true` | Play animated GIF/APNG; when off, only the first frame is shown. |
-| `hdMaxResolution` | `512` | Textures larger than this (px per side) are downscaled. |
+| `hdMaxResolution` | `512` | The mod skips textures wider or taller than this many pixels. Set to `0` to disable this check. GPU limits still apply. |
 | `cacheTtlSeconds` | `90` | How long a resolved URL is reused before the source is checked again. |
 | `assetCacheDays` | `30` | How long downloaded textures are kept on disk. |
 | `loadlistUrl` | `""` | Optional URL to pull the `loadlist` from, instead of listing sources inline. |
@@ -101,4 +107,4 @@ Jars are written to `adapters/<version>/build/libs/`. The first build of any ada
 
 ## How it fits together
 
-The logic sits in `core/` — plain Java 8, with zero references to `net.minecraft.*`. It does the HTTP fetching, disk caching, PNG/GIF/APNG decoding, HD downscaling, slim/wide detection, and wall-clock animation timing. Each Minecraft version is a thin adapter that implements a small `Platform`/`LiveTexture` interface and mixes into the player's skin/cape getter. The 1.20.2 skin-system rewrite (the `PlayerSkin` record) is confined to the adapters — the core never sees a `ResourceLocation` or a `PlayerSkin`. So there is one engine and a shim per version, rather than the same mod copied eight times.
+The logic sits in `core/` — plain Java 8, with zero references to `net.minecraft.*`. It does the HTTP fetching, disk caching, PNG/GIF/APNG decoding, texture layout conversion, slim/wide detection, and wall-clock animation timing. Each Minecraft version is a thin adapter that implements a small `Platform`/`LiveTexture` interface and mixes into the player's skin/cape getter. The 1.20.2 skin-system rewrite (the `PlayerSkin` record) is confined to the adapters — the core never sees a `ResourceLocation` or a `PlayerSkin`. So there is one engine and a shim per version, rather than the same mod copied eight times.

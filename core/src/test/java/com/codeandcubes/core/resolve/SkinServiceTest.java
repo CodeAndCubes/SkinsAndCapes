@@ -16,12 +16,15 @@ import com.codeandcubes.core.skin.SkinEra;
 import com.codeandcubes.core.skin.SkinModel;
 import com.codeandcubes.core.source.ProfileResolver;
 import com.codeandcubes.core.source.ProfileSource;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import javax.imageio.ImageIO;
 import org.junit.jupiter.api.Test;
 
 class SkinServiceTest {
@@ -84,6 +87,10 @@ class SkinServiceTest {
     }
 
     private static ProfileSource fixedSkin(String url) {
+        return fixedProfile(new UserProfile(url, null, null, null));
+    }
+
+    private static ProfileSource fixedProfile(UserProfile profile) {
         return new ProfileSource() {
             @Override
             public String name() {
@@ -97,7 +104,7 @@ class SkinServiceTest {
 
             @Override
             public UserProfile resolve(GameIdentity identity) {
-                return new UserProfile(url, null, null, null);
+                return profile;
             }
         };
     }
@@ -175,5 +182,23 @@ class SkinServiceTest {
         assertNotNull(resolved);
         assertFalse(resolved.hasSkin());
         assertEquals(0, platform.createCount);
+    }
+
+    @Test
+    void sameUrlCanBackDifferentSkinAndCapeLayouts() throws IOException {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        ImageIO.write(new BufferedImage(64, 32, BufferedImage.TYPE_INT_ARGB), "png", out);
+        FakePlatform platform = new FakePlatform();
+        ProfileSource source = fixedProfile(new UserProfile("shared", "shared", null, null));
+        SkinService service = service(platform, url -> out.toByteArray(), source);
+        GameIdentity id = GameIdentity.of("Player");
+        service.request(id);
+
+        assertEquals(2, platform.createCount);
+        assertEquals(64 * 64, platform.created.get(0).lastFrame.argb().length);
+        assertEquals(64 * 32, platform.created.get(1).lastFrame.argb().length);
+        service.forget(id);
+        assertTrue(platform.created.get(0).closed);
+        assertTrue(platform.created.get(1).closed);
     }
 }
