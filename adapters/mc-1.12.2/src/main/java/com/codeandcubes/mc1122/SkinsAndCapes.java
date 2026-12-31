@@ -18,7 +18,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ThreadFactory;
 
-@Mod(modid = SkinsAndCapes.MODID, name = "Skins & Capes", version = "1.0.0",
+@Mod(modid = SkinsAndCapes.MODID, name = "Skins & Capes", version = "1.1.0",
         clientSideOnly = true, acceptedMinecraftVersions = "[1.12.2]",
         dependencies = "required-after:mixinbooter")
 public final class SkinsAndCapes {
